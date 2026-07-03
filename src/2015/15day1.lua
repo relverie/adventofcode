@@ -11,10 +11,10 @@ local fileread = fileopen:read("*all")
 fileopen:close()
 
 --sets up floor variable count
-local floor = 0
-local inscount = 0
-local basementcount = 0
-local basementflag = false
+local floor = 0 --tracks current floor
+local inscount = 0 --tracks the amount of instructions so far
+local basementcount = 0 --tracks inscount at the time when floor -1 is reached
+local basementflag = false --locks basementcount when the count has been reached already
 
 --maps instructions
 local ins = {
@@ -22,21 +22,25 @@ local ins = {
   [")"] = "going down"
 }
 
---iterates through the instructions
+--iterates through the instructions str character by character
 for char in string.gmatch(fileread, ".") do
-  inscount = inscount + 1
-  print("current instruction: ", ins[char] )
+  inscount = inscount + 1 --increments inscount per instruction processed
+  print("current instruction: ", ins[char] ) -- displays current instruction
+  
+  --floor logic
   if char == "(" then
     floor = floor + 1
   elseif char == ")" then
     floor = floor - 1
   end
+  
+  --tracks the first time basement is reached
   if floor == -1 and basementflag == false then
-    basementflag = true
+    basementflag = true --locks when it has been run once
     basementcount = inscount
   end
 end
 
---output
+--outputs required information
 print ("current floor: ", floor)
 print ("first entered basement at: ", basementcount)
